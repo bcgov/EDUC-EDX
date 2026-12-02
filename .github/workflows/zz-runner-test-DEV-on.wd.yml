@@ -10,6 +10,9 @@ env:
   ORGANIZATION: bcgov
   GITHUB_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
 
+permissions:
+  contents: read
+
 jobs:
   # deploy a self-hosted runner on OS
   DeployRunner:

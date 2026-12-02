@@ -5,6 +5,9 @@ on:
 env:
   ELECTRON_EXTRA_LAUNCH_ARGS: '--disable-gpu'
 
+permissions:
+  contents: read
+
 jobs:
   Regression:
     runs-on: ubuntu-latest
