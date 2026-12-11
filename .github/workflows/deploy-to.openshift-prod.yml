@@ -130,7 +130,7 @@ jobs:
         # Tag frontend static image from dev to prod
         oc tag ${{ env.NAMESPACE }}-dev/${{ env.REPO_NAME }}-frontend-static:${{ steps.get-latest-tag.outputs.tag }} ${{ env.NAMESPACE }}-prod/${{ env.REPO_NAME }}-frontend-static:${{ steps.get-latest-tag.outputs.tag }}
         # Deploy frontend static
-        oc process -f tools/openshift/frontend-static.deployment.yaml \
+        oc process -f tools/openshift/frontend-static-tls.deployment.yaml \
           -p APP_NAME=${{ env.APP_NAME }} \
           -p REPO_NAME=${{ env.REPO_NAME }} \
           -p BRANCH=${{ env.BRANCH }} \

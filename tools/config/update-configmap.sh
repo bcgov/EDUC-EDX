@@ -15,10 +15,9 @@ SOAM_KC=soam-$envValue.apps.silver.devops.gov.bc.ca
 siteMinderLogoutUrl=""
 BACKEND_HOST_ROUTE="edx-backend-master.$OPENSHIFT_NAMESPACE-$envValue.svc.cluster.local:8080"
 HOST_ROUTE="edx-${OPENSHIFT_NAMESPACE}-${envValue}.apps.silver.devops.gov.bc.ca"
-#HOST_ROUTE="${envValue}.educationdataexchange.gov.bc.ca"
 
-SERVER_FRONTEND="https://${envValue}.educationdataexchange.gov.bc.ca"
-WEB_SERVER_FRONTEND="${envValue}.educationdataexchange.gov.bc.ca"
+SERVER_FRONTEND="https://${HOST_ROUTE}"
+WEB_SERVER_FRONTEND="${HOST_ROUTE}"
 if [ "$envValue" != "prod" ]
 then
   siteMinderLogoutUrl="https://logontest7.gov.bc.ca/clp-cgi/logoff.cgi?retnow=1&returl="
