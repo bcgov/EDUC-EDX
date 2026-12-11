@@ -15,9 +15,6 @@ env:
 
   SPLUNK_TOKEN: ${{ secrets.SPLUNK_TOKEN }}
 
-  CA_CERT: ${{ secrets.CA_CERT }}
-  CERTIFICATE: ${{ secrets.CERT }}
-  PRIVATE_KEY: ${{ secrets.PRIV_KEY }}
 
   # 🖊️ EDIT to change the image registry settings.
   # Registries such as GHCR, Quay.io, and Docker Hub are supported.
@@ -44,8 +41,8 @@ env:
   MAX_CPU: "600m"
   MIN_MEM: "250Mi"
   MAX_MEM: "600Mi"
-  # SITE_URL should have no scheme or port. It will be prepended with https://
-  HOST_ROUTE: ${{ secrets.SITE_URL }}
+  # Uses the default cluster wildcard certificate; no custom cert needed in lower environments
+  HOST_ROUTE: edx-${{ secrets.EDX_NAMESPACE_NO_ENV }}-test.apps.silver.devops.gov.bc.ca
 
 on:
   # https://docs.github.com/en/actions/reference/events-that-trigger-workflows
@@ -143,9 +140,6 @@ jobs:
           -p MIN_MEM=${{ env.MIN_MEM }} \
           -p MAX_MEM=${{ env.MAX_MEM }} \
           -p HOST_ROUTE=${{ env.HOST_ROUTE }} \
-          -p CA_CERT="${{ env.CA_CERT }}" \
-          -p CERTIFICATE="${{ env.CERTIFICATE }}" \
-          -p PRIVATE_KEY="${{ env.PRIVATE_KEY }}" \
         | oc apply -f -
         
         # Tag backend image from dev to test

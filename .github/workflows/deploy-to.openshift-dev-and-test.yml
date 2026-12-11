@@ -24,9 +24,6 @@ env:
 
   SPLUNK_TOKEN: ${{ secrets.SPLUNK_TOKEN }}
 
-  CA_CERT: ${{ secrets.CA_CERT }}
-  CERTIFICATE: ${{ secrets.CERT }}
-  PRIVATE_KEY: ${{ secrets.PRIV_KEY }}
 
   # 🖊️ EDIT to change the image registry settings.
   # Registries such as GHCR, Quay.io, and Docker Hub are supported.
@@ -57,8 +54,9 @@ env:
   MAX_MEM: "600Mi"
   MIN_REPLICAS_TEST: "2"
   MAX_REPLICAS_TEST: "3"
-  # SITE_URL should have no scheme or port. It will be prepended with https://
-  HOST_ROUTE: ${{ secrets.SITE_URL }}
+  # Uses the default cluster wildcard certificate; no custom cert needed in lower environments
+  HOST_ROUTE_DEV: edx-${{ secrets.EDX_NAMESPACE_NO_ENV }}-dev.apps.silver.devops.gov.bc.ca
+  HOST_ROUTE_TEST: edx-${{ secrets.EDX_NAMESPACE_NO_ENV }}-test.apps.silver.devops.gov.bc.ca
 
 on:
   workflow_dispatch: 
@@ -221,7 +219,7 @@ jobs:
             -p MAX_CPU=${{ env.MAX_CPU }} \
             -p MIN_MEM=${{ env.MIN_MEM }} \
             -p MAX_MEM=${{ env.MAX_MEM }} \
-            -p HOST_ROUTE=${{ env.HOST_ROUTE }} \
+            -p HOST_ROUTE=${{ env.HOST_ROUTE_DEV }} \
           | oc apply -f -
           
           oc tag ${{ steps.push-image-frontend.outputs.registry-path }} ${{ env.REPO_NAME }}-frontend-static:${{ env.TAG }}
@@ -237,10 +235,7 @@ jobs:
             -p MAX_CPU=${{ env.MAX_CPU }} \
             -p MIN_MEM=${{ env.MIN_MEM }} \
             -p MAX_MEM=${{ env.MAX_MEM }} \
-            -p HOST_ROUTE=${{ env.HOST_ROUTE }} \
-            -p CA_CERT="${{ env.CA_CERT }}" \
-            -p CERTIFICATE="${{ env.CERTIFICATE }}" \
-            -p PRIVATE_KEY="${{ env.PRIVATE_KEY }}" \
+            -p HOST_ROUTE=${{ env.HOST_ROUTE_DEV }} \
           | oc apply -f -
           
           curl -s https://raw.githubusercontent.com/bcgov/${{ env.REPO_NAME }}/master/tools/config/update-configmap.sh | bash /dev/stdin dev ${{ env.APP_NAME }} ${{ env.NAMESPACE }} ${{ env.COMMON_NAMESPACE }} ${{ env.PEN_NAMESPACE_DEV }} ${{ env.GRAD_DATA_COLLECTION_NAMESPACE_DEV}} ${{ env.ASSESSMENT_NAMESPACE_DEV}} ${{ env.SPLUNK_TOKEN }} ${{ env.GRAD_REPORTS_NAMESPACE_DEV }}
@@ -257,7 +252,7 @@ jobs:
 #      - name: ZAP Scan
 #        uses: zaproxy/action-full-scan@v0.7.0
 #        with:
-#          target: 'https://${{ env.HOST_ROUTE }}'
+#          target: 'https://${{ env.HOST_ROUTE_DEV }}'
 
   deploy-to-test:
     name: Deploy to TEST
@@ -338,7 +333,7 @@ jobs:
             -p MAX_CPU=${{ env.MAX_CPU }} \
             -p MIN_MEM=${{ env.MIN_MEM }} \
             -p MAX_MEM=${{ env.MAX_MEM }} \
-            -p HOST_ROUTE=${{ env.HOST_ROUTE }} \
+            -p HOST_ROUTE=${{ env.HOST_ROUTE_TEST }} \
           | oc apply -f -
           
           oc tag ${{ env.NAMESPACE }}-dev/${{ env.REPO_NAME }}-frontend-static:${{ env.TAG }} ${{ env.NAMESPACE }}-test/${{ env.REPO_NAME }}-frontend-static:${{ env.TAG }}
@@ -354,10 +349,7 @@ jobs:
             -p MAX_CPU=${{ env.MAX_CPU }} \
             -p MIN_MEM=${{ env.MIN_MEM }} \
             -p MAX_MEM=${{ env.MAX_MEM }} \
-            -p HOST_ROUTE=${{ env.HOST_ROUTE }} \
-            -p CA_CERT="${{ env.CA_CERT }}" \
-            -p CERTIFICATE="${{ env.CERTIFICATE }}" \
-            -p PRIVATE_KEY="${{ env.PRIVATE_KEY }}" \
+            -p HOST_ROUTE=${{ env.HOST_ROUTE_TEST }} \
           | oc apply -f -
           
           curl -s https://raw.githubusercontent.com/bcgov/${{ env.REPO_NAME }}/master/tools/config/update-configmap.sh | bash /dev/stdin test ${{ env.APP_NAME }} ${{ env.NAMESPACE }} ${{ env.COMMON_NAMESPACE }} ${{ env.PEN_NAMESPACE_TEST }} ${{ env.GRAD_DATA_COLLECTION_NAMESPACE_TEST}} ${{ env.ASSESSMENT_NAMESPACE_TEST}} ${{ env.SPLUNK_TOKEN }} ${{ env.GRAD_REPORTS_NAMESPACE_TEST }}
@@ -372,4 +364,4 @@ jobs:
 #      - name: ZAP Scan
 #        uses: zaproxy/action-full-scan@v0.7.0
 #        with:
-#          target: 'https://${{ env.HOST_ROUTE }}'
+#          target: 'https://${{ env.HOST_ROUTE_TEST }}'

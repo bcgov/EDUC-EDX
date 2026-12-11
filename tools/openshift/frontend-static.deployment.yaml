@@ -98,33 +98,7 @@ objects:
       port:
         targetPort: 2015-tcp
       tls:
-        caCertificate: "${CA_CERT}"
-        certificate: "${CERTIFICATE}"
         insecureEdgeTerminationPolicy: Redirect
-        key: "${PRIVATE_KEY}"
-        termination: edge
-      to:
-        kind: Service
-        name: "${APP_NAME}-frontend-${BRANCH}"
-        weight: 100
-      wildcardPolicy: None
-  - apiVersion: v1
-    kind: Route
-    metadata:
-      annotations:
-        openshift.io/host.generated: 'true'
-      labels:
-        app: "${APP_NAME}-frontend-${BRANCH}"
-      name: "www.${APP_NAME}-frontend-${BRANCH}"
-    spec:
-      host: "www.${HOST_ROUTE}"
-      port:
-        targetPort: 2015-tcp
-      tls:
-        caCertificate: ${CA_CERT}
-        certificate: ${CERTIFICATE}
-        insecureEdgeTerminationPolicy: Redirect
-        key: ${PRIVATE_KEY}
         termination: edge
       to:
         kind: Service
@@ -185,13 +159,4 @@ parameters:
     required: true
   - name: MAX_MEM
     description: The maximum amount of memory
-    required: true
-  - name: CA_CERT
-    description: The CA Certificate
-    required: true
-  - name: CERTIFICATE
-    description: The Certificate
-    required: true
-  - name: PRIVATE_KEY
-    description: The private key
     required: true
